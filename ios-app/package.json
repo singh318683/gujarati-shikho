@@ -7,10 +7,12 @@
   "scripts": {
     "build:www": "node scripts/build-www.js",
     "add:ios": "node scripts/build-www.js && npx cap add ios && node scripts/patch-ios.js && npx capacitor-assets generate --ios",
-    "sync": "node scripts/build-www.js && npx cap sync ios",
+    "sync": "node scripts/build-www.js && npx cap sync ios && node scripts/patch-ios.js",
+    "patch:ios": "node scripts/patch-ios.js",
     "open": "npx cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/core": "^8.5.2",
     "@capacitor/ios": "^8.5.2"
   },

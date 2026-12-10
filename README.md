@@ -25,6 +25,9 @@ To replace a file with a real human recording, save it under the same file name.
 ## Put it on GitHub and Vercel
 Upload everything to a GitHub repository, then import that repository in Vercel with Framework Preset "Other" and no build command. Every push redeploys automatically.
 
+## Ads (iOS app only)
+The iOS app shows Google AdMob ads: a banner on the home screen and an interstitial after every 3rd completed lesson. Nothing runs in a web browser or on Vercel. Settings are in the `ads` block of `config.js` (it ships in test mode with Google's test IDs). To go live, see "Ads (Google AdMob)" in `ios-app/README-ios.md`.
+
 ## iOS app
 The `ios-app` folder wraps this web app as a real iPhone app. See `ios-app/README-ios.md`.
 
