@@ -214,6 +214,118 @@
     if (p && p.catch) p.catch(() => toast('Could not play your recording.'));
   }
 
+  /* ---------- ads (Google AdMob, iOS app only) ----------
+     Everything here is a no-op in a web browser (including the Vercel site) and whenever
+     CFG.ads.enabled is false. All ad errors are swallowed: the lessons never depend on ads. */
+  const Ads = (function () {
+    const A = CFG.ads || {};
+    const cap = window.Capacitor;
+    let admob = null;
+    try {
+      if (A.enabled && cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'ios') {
+        admob = (cap.Plugins && cap.Plugins.AdMob) || (cap.registerPlugin ? cap.registerPlugin('AdMob') : null);
+      }
+    } catch (e) { admob = null; }
+    if (!admob) {
+      return { begin() {}, sync() {}, preload() {}, lessonDone() {}, maybeShowInterstitial() {}, privacyOptionsRequired() { return false; }, showPrivacyOptions() {} };
+    }
+
+    const ids = A.ios || {};
+    const testing = A.testMode !== false;
+    const every = Math.max(1, A.interstitialEveryNLessons || 3);
+    let inited = false;
+    let wantBanner = false;
+    let banner = 'none';            // none | shown | hidden
+    let interReady = false;
+    let interLoading = false;
+    let completed = 0;              // lessons finished since the last interstitial
+    let privacyRequired = false;
+
+    const quiet = () => {};
+    const setBannerHeight = (h) => { document.documentElement.style.setProperty('--banner-h', Math.max(0, Math.round(h || 0)) + 'px'); };
+    const listen = (name, fn) => { try { const r = admob.addListener(name, fn); if (r && r.catch) r.catch(quiet); } catch (e) { /* ignore */ } };
+
+    function applyBanner() {
+      if (!inited || !ids.bannerId) return;
+      if (wantBanner && banner !== 'shown') {
+        const was = banner;
+        banner = 'shown';
+        const p = was === 'hidden'
+          ? admob.resumeBanner()
+          : admob.showBanner({ adId: ids.bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: testing });
+        Promise.resolve(p).catch(() => { banner = 'none'; setBannerHeight(0); });
+      } else if (!wantBanner && banner === 'shown') {
+        banner = 'hidden';
+        setBannerHeight(0);
+        Promise.resolve(admob.hideBanner()).catch(quiet);
+      }
+    }
+
+    function preload() {
+      if (!inited || interReady || interLoading || !ids.interstitialId) return;
+      interLoading = true;
+      Promise.resolve(admob.prepareInterstitial({ adId: ids.interstitialId, isTesting: testing }))
+        .then(() => { interReady = true; })
+        .catch(quiet)
+        .then(() => { interLoading = false; });
+    }
+
+    async function start() {
+      try {
+        // 1. Consent (Google UMP): ask for the current status, show the form only if it is required.
+        let info = await admob.requestConsentInfo({ tagForUnderAgeOfConsent: false });
+        if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') info = await admob.showConsentForm();
+        privacyRequired = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');
+        if (privacyRequired && view === 'home') render();
+        if (!info || !info.canRequestAds) return;
+
+        // 2. iOS App Tracking Transparency prompt (only if still undecided).
+        if (A.requestTracking !== false) {
+          try {
+            const t = await admob.trackingAuthorizationStatus();
+            if (t && t.status === 'notDetermined') await admob.requestTrackingAuthorization();
+          } catch (e) { /* ignore: ads still work, just not personalized */ }
+        }
+
+        // 3. Start the Mobile Ads SDK. General audience, not child-directed.
+        await admob.initialize({
+          initializeForTesting: testing,
+          tagForChildDirectedTreatment: false,
+          tagForUnderAgeOfConsent: false,
+          maxAdContentRating: A.maxAdContentRating || 'ParentalGuidance'
+        });
+        if (!testing && String(ids.appId + ids.bannerId + ids.interstitialId).indexOf('3940256099942544') >= 0) {
+          console.warn('AdMob: testMode is off but a Google test ID is still in config.js.');
+        }
+        listen('bannerAdSizeChanged', (s) => setBannerHeight(s && s.height));
+        listen('interstitialAdDismissed', () => { interReady = false; preload(); });
+        inited = true;
+        applyBanner();
+        preload();
+      } catch (e) { /* no ads this session */ }
+    }
+
+    return {
+      begin() { start(); },
+      // Called on every render: the banner lives on the Home screen only.
+      sync(v) { wantBanner = v === 'home'; applyBanner(); },
+      preload,
+      lessonDone() { completed++; },
+      // Called when the learner taps Continue on a result screen. busy() is true while recording or audio plays.
+      maybeShowInterstitial(busy) {
+        if (!inited || !interReady || completed < every || (busy && busy())) return;
+        interReady = false;
+        completed = 0;
+        Promise.resolve(admob.showInterstitial()).catch(() => { preload(); });
+      },
+      privacyOptionsRequired() { return privacyRequired; },
+      showPrivacyOptions() {
+        Promise.resolve(admob.showPrivacyOptionsForm()).catch(() => { toast('Ad privacy settings are not available right now.'); });
+      }
+    };
+  })();
+  const adsBusy = () => rec.state === 'recording' || !!(current && !current.paused && !current.ended) || !!(synth && synth.speaking);
+
   /* ---------- state ---------- */
   let view = 'home';          // home | lesson | review
   let session = null;
@@ -225,6 +337,7 @@
     const l = byId[id];
     const items = itemsFor(l);
     resetRec();
+    Ads.preload();
     session = {
       lesson: l, items,
       phase: l.from ? 'quiz' : 'learn',
@@ -283,6 +396,7 @@
     P.xp += xp;
     bumpStreak();
     save();
+    Ads.lessonDone();
     s.phase = 'result'; s.acc = acc; s.xp = xp;
     scrollTop = true;
     render();
@@ -325,6 +439,7 @@
       });
       h += '</ol></section>';
     });
+    if (Ads.privacyOptionsRequired()) h += '<p class="ad-privacy"><button class="link" data-a="ad-privacy">Ad privacy settings</button></p>';
     if (CFG.showTestingTools !== false) h += '<details class="tools"' + (toolsOpen ? ' open' : '') + '><summary>Testing tools</summary>' +
       '<label class="check"><input type="checkbox" data-a="toggle-unlock"' + (P.unlockAll ? ' checked' : '') + '> Unlock all lessons</label>' +
       '<label class="check"><input type="checkbox" data-a="toggle-script"' + (P.showScript ? ' checked' : '') + '> Show Gujarati script</label>' +
@@ -484,6 +599,7 @@
   /* ---------- render and events ---------- */
   function render() {
     root.innerHTML = view === 'home' ? homeView() : view === 'review' ? reviewView() : lessonView();
+    Ads.sync(view);
     if (scrollTop) { window.scrollTo(0, 0); scrollTop = false; }
     if (autoplay) { const it = autoplay; autoplay = null; play(it); }
   }
@@ -502,7 +618,14 @@
       case 'rec-play': playMine(); break;
       case 'rec-compare': play(session.queue[session.qi].item, false, playMine); break;
       case 'quit': if (window.confirm('Leave this lesson? Your answers in it will not be saved.')) goHome(); break;
-      case 'home': goHome(); break;
+      case 'home': {
+        // Continue on a lesson or checkpoint result screen: maybe show the interstitial (never while recording or playing audio).
+        const showAd = view === 'lesson' && session && session.phase === 'result' && !adsBusy();
+        goHome();
+        if (showAd) Ads.maybeShowInterstitial(adsBusy);
+        break;
+      }
+      case 'ad-privacy': Ads.showPrivacyOptions(); break;
       case 'again': startLesson(session.lesson.id); break;
       case 'review': view = 'review'; scrollTop = true; render(); break;
       case 'copy-csv': copyCsv(); break;
@@ -517,4 +640,5 @@
   root.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('tools')) toolsOpen = e.target.open; }, true);
 
   render();
+  Ads.begin();
 })();
