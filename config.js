@@ -17,13 +17,13 @@ window.APP_CONFIG = {
   feedbackUrl: '',
 
   // Ads in the iPhone app (the website never shows them).
-  // These are Google's public sample IDs. Replace both with Gujarati Shikho's own IDs from AdMob.
+  // Gujarati Shikho's own AdMob IDs (not shared with the other language apps).
   admob: {
     enabled: true,
     // true = Google's sample ads. Set to false ONLY for the App Store build.
     // Never tap your own real ads; AdMob can suspend the account for it.
     testing: true,
-    appId: 'ca-app-pub-3940256099942544~1458002511',          // has a ~
-    interstitialId: 'ca-app-pub-3940256099942544/4411468910'  // has a /
+    appId: 'ca-app-pub-7991398343029209~3891998069',          // has a ~
+    interstitialId: 'ca-app-pub-7991398343029209/8952753055'  // has a /
   }
 };

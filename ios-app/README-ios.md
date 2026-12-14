@@ -41,7 +41,7 @@ Then press Run in Xcode again.
 
 ## Ads (AdMob)
 - One full-screen ad after every finished lesson, when you leave the results screen.
-- Both AdMob IDs are in `config.js` > `admob`. They start as Google's sample IDs.
+- Both AdMob IDs are in `config.js` > `admob`.
 - `testing: true` shows sample ads. Set it to `false` only for the App Store build, then `npm run sync`.
 - In App Store Connect, update App Privacy to declare the data Google AdMob collects.
 - In AdMob > Privacy & messaging, create the European consent message, or consent is never asked.
