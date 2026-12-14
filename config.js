@@ -10,7 +10,7 @@ window.APP_CONFIG = {
 
   // Shows the "Testing tools" section on the home screen (unlock lessons, review list, reset).
   // Set to false for the public App Store release.
-  showTestingTools: true,
+  showTestingTools: false,
 
   // Paste a Google Form / Tally / email link here to show a "Send feedback" button to testers.
   // Example: 'https://forms.gle/xxxx' or 'mailto:you@example.com?subject=Gujarati%20app%20feedback'
@@ -22,7 +22,7 @@ window.APP_CONFIG = {
     enabled: true,
     // true = Google's sample ads. Set to false ONLY for the App Store build.
     // Never tap your own real ads; AdMob can suspend the account for it.
-    testing: true,
+    testing: false,
     appId: 'ca-app-pub-7991398343029209~3891998069',          // has a ~
     interstitialId: 'ca-app-pub-7991398343029209/8952753055'  // has a /
   }
