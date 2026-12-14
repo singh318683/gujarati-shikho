@@ -8,7 +8,7 @@ const path = require('path');
 const root = path.join(__dirname, '..', '..');
 const out = path.join(__dirname, '..', 'www');
 
-const files = ['index.html', 'styles.css', 'app.js', 'config.js'];
+const files = ['index.html', 'styles.css', 'app.js', 'config.js', 'ads.js'];
 const dirs = ['data', 'fonts', 'audio'];
 
 function fail(msg) { console.error('\nERROR: ' + msg + '\n'); process.exit(1); }

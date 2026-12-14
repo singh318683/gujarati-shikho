@@ -39,6 +39,13 @@ npm run sync
 ```
 Then press Run in Xcode again.
 
+## Ads (AdMob)
+- One full-screen ad after every finished lesson, when you leave the results screen.
+- Both AdMob IDs are in `config.js` > `admob`. They start as Google's sample IDs.
+- `testing: true` shows sample ads. Set it to `false` only for the App Store build, then `npm run sync`.
+- In App Store Connect, update App Privacy to declare the data Google AdMob collects.
+- In AdMob > Privacy & messaging, create the European consent message, or consent is never asked.
+
 ## Send it to testers with TestFlight
 1. In App Store Connect, create a new app with the bundle identifier `com.ikshana.gujaratishikho`.
 2. In Xcode choose "Any iOS Device (arm64)" as the target, then Product > Archive.
@@ -48,6 +55,6 @@ Then press Run in Xcode again.
 ## Before the public App Store release
 - In `config.js` set `showTestingTools: false`, then run `npm run sync`
 - Have a native speaker review every lesson and listen to all the audio
-- Replace `[add your contact email here]` in `privacy.html`, push it, and use `https://gujarati-shikho.vercel.app/privacy.html` as the Privacy Policy URL in App Store Connect
-- Prepare screenshots, a description, and the App Privacy answers in App Store Connect (the app collects no data)
+- Use `https://gujarati-shikho.vercel.app/privacy` as the Privacy Policy URL in App Store Connect
+- Prepare screenshots, a description, and the App Privacy answers in App Store Connect (declare what AdMob collects)
 - Apple can reject apps that feel like a website in a wrapper. The bundled content and offline audio help. Adding a native feature, such as a daily practice reminder, helps more

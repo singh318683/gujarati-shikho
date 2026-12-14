@@ -237,6 +237,13 @@
     autoplay = session.phase === 'learn' ? items[0] : autoFor(session.queue[0]);
     render();
   }
+  // Leaving the results screen is the only place an ad can appear.
+  function afterAd(then) {
+    stopAudio();
+    if (session && session.phase === 'result' && window.ADS) window.ADS.afterLesson(then);
+    else then();
+  }
+
   function goHome() { stopAudio(); resetRec(); view = 'home'; session = null; scrollTop = true; render(); }
 
   function pick(i) {
@@ -331,6 +338,7 @@
       '<button class="link" data-a="review">Open the content review list</button>' +
       (CFG.feedbackUrl ? '<a class="link" href="' + esc(CFG.feedbackUrl) + '" target="_blank" rel="noopener">Send feedback</a>' : '') +
       '<button class="link danger" data-a="reset">Reset my progress</button></details>';
+    if (window.ADS && window.ADS.privacyNeeded()) h += '<p><button class="link" data-a="ad-privacy">Ad privacy choices</button></p>';
     return h + '</main>';
   }
 
@@ -502,8 +510,9 @@
       case 'rec-play': playMine(); break;
       case 'rec-compare': play(session.queue[session.qi].item, false, playMine); break;
       case 'quit': if (window.confirm('Leave this lesson? Your answers in it will not be saved.')) goHome(); break;
-      case 'home': goHome(); break;
-      case 'again': startLesson(session.lesson.id); break;
+      case 'home': afterAd(goHome); break;
+      case 'again': { const id = session.lesson.id; afterAd(() => startLesson(id)); break; }
+      case 'ad-privacy': window.ADS.showPrivacyOptions(); break;
       case 'review': view = 'review'; scrollTop = true; render(); break;
       case 'copy-csv': copyCsv(); break;
       case 'toggle-unlock': P.unlockAll = el.checked; save(); toolsOpen = true; render(); break;
