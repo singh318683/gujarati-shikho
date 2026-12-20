@@ -1,12 +1,37 @@
 /*
-  AdMob for the iPhone app: one full-screen ad after every finished lesson.
+  AdMob for the iPhone and Android apps: one full-screen ad after every finished lesson.
   Does nothing in a web browser. Settings are in config.js (admob).
+  iPhone uses admob.appId / admob.interstitialId. Android uses admob.android only,
+  and never falls back to the iPhone IDs.
 */
 (function () {
   'use strict';
 
-  const CFG = (window.APP_CONFIG || {}).admob || {};
   const Cap = window.Capacitor;
+  const platform = Cap && typeof Cap.getPlatform === 'function' ? Cap.getPlatform() : '';
+  const ROOT = (window.APP_CONFIG || {}).admob || {};
+
+  function androidConfig() {
+    const a = ROOT.android || {};
+    // Refuse iPhone IDs even if they were pasted into the Android block by mistake.
+    if (a.appId && ROOT.appId && a.appId === ROOT.appId) {
+      console.warn('Ads: Android appId matches the iPhone appId. Ads stay off.');
+      return { enabled: false };
+    }
+    if (a.interstitialId && ROOT.interstitialId && a.interstitialId === ROOT.interstitialId) {
+      console.warn('Ads: Android interstitialId matches the iPhone interstitialId. Ads stay off.');
+      return { enabled: false };
+    }
+    return {
+      enabled: ROOT.enabled !== false && a.enabled !== false,
+      testing: a.testing !== false,
+      appId: a.appId,
+      interstitialId: a.interstitialId
+    };
+  }
+
+  // iPhone (and any non-Android native platform) keeps the original admob fields.
+  const CFG = platform === 'android' ? androidConfig() : ROOT;
   const AdMob = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.AdMob;
   const on = !!(AdMob && CFG.enabled && CFG.interstitialId);
 

@@ -16,14 +16,24 @@ window.APP_CONFIG = {
   // Example: 'https://forms.gle/xxxx' or 'mailto:you@example.com?subject=Gujarati%20app%20feedback'
   feedbackUrl: '',
 
-  // Ads in the iPhone app (the website never shows them).
-  // Gujarati Shikho's own AdMob IDs (not shared with the other language apps).
+  // Ads in the iPhone and Android apps (the website never shows them).
+  // iPhone IDs stay at the top of this block so the iOS app keeps working as before.
+  // Android has its own IDs under admob.android. Never put the iPhone IDs in the Android block.
   admob: {
     enabled: true,
     // true = Google's sample ads. Set to false ONLY for the App Store build.
     // Never tap your own real ads; AdMob can suspend the account for it.
     testing: false,
     appId: 'ca-app-pub-7991398343029209~3891998069',          // has a ~
-    interstitialId: 'ca-app-pub-7991398343029209/8952753055'  // has a /
+    interstitialId: 'ca-app-pub-7991398343029209/8952753055',  // has a /
+
+    // Android app. Gujarati Shikho's own Android AdMob IDs (not the iPhone IDs).
+    // testing: false uses live ads. Never tap your own real ads.
+    android: {
+      enabled: true,
+      testing: false,
+      appId: 'ca-app-pub-7991398343029209~5476504481',          // has a ~
+      interstitialId: 'ca-app-pub-7991398343029209/6023299397'  // has a /
+    }
   }
 };
