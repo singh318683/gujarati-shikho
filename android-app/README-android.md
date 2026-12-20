@@ -43,7 +43,7 @@ You can also use an emulator: Device Manager > Create device, then Run.
 - The hardware Back button leaves a lesson (same question as the X), leaves the review list, and closes the app from the home screen
 - Nothing is hidden behind the status bar or the gesture bar
 - Airplane mode: the app still works
-- After a finished lesson, Continue may show a sample full-screen ad (test IDs)
+- After a finished lesson, Continue may show a full-screen ad. Do not tap your own ads.
 
 ## After you change the web app
 ```
@@ -56,18 +56,10 @@ Then press Run in Android Studio again.
 ## Ads (AdMob)
 - One full-screen ad after every finished lesson, when you leave the results screen.
 - Android never uses the iPhone AdMob IDs. The Android IDs live in `config.js` > `admob` > `android`.
-- The project ships with Google's official Android sample IDs and `testing: true`, so the first builds show sample ads.
+- The real Android IDs are already in `config.js`, and `admob.android.testing` is `false`.
 - Never tap your own real ads. AdMob can suspend the account for it.
 - In AdMob > Privacy & messaging, create the European consent message, or consent is never asked.
-
-### Swap in real Android AdMob IDs before the Play Store release
-1. In AdMob, add an **Android** app with package name `com.ikshana.gujaratishikho`. Do not reuse the iPhone app.
-2. Create an interstitial ad unit for that Android app.
-3. Open `config.js` (the file in the repository root, not inside `android-app`).
-4. In `admob.android`, replace `appId` (it has a `~`) and `interstitialId` (it has a `/`) with the Android IDs.
-5. Leave the iPhone `appId` and `interstitialId` at the top of `admob` as they are.
-6. Set `admob.android.testing` to `false` only for the Play Store build.
-7. Run `npm run sync` in `android-app`. That writes the Android app ID into the native project.
+- After you change an Android AdMob ID, run `npm run sync` in `android-app`. That writes the Android app ID into the native project.
 
 If the Android IDs are missing, or if they match the iPhone IDs, ads stay off and the sync script stops with an error.
 
@@ -95,7 +87,7 @@ gradlew.bat bundleRelease
 `versionCode` is 1 and `versionName` is 1.1.0. Raise `versionCode` in `android-app/scripts/patch-android.js` before every later Play upload, then run `npm run sync`.
 
 ## Before the public Play Store release
-- Put the real Android AdMob IDs in `config.js` and set `admob.android.testing` to `false`, then `npm run sync`
+- Confirm `config.js` > `admob.android` still has the real Android AdMob IDs and `testing: false`, then `npm run sync`
 - In `config.js` set `showTestingTools: false`, then run `npm run sync`
 - Have a native speaker review every lesson and listen to all the audio
 - Use `https://gujarati-shikho.vercel.app/privacy` as the Privacy Policy URL in Play Console

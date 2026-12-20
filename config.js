@@ -27,14 +27,13 @@ window.APP_CONFIG = {
     appId: 'ca-app-pub-7991398343029209~3891998069',          // has a ~
     interstitialId: 'ca-app-pub-7991398343029209/8952753055',  // has a /
 
-    // Android app. These are Google's official sample IDs, so the first builds show test ads.
-    // Before the Play Store release: create an Android app in AdMob, paste the real IDs here,
-    // set testing to false, then run npm run sync in android-app. See android-app/README-android.md.
+    // Android app. Gujarati Shikho's own Android AdMob IDs (not the iPhone IDs).
+    // testing: false uses live ads. Never tap your own real ads.
     android: {
       enabled: true,
-      testing: true,
-      appId: 'ca-app-pub-3940256099942544~3347511713',          // Google Android sample app ID
-      interstitialId: 'ca-app-pub-3940256099942544/1033173712'  // Google Android sample interstitial
+      testing: false,
+      appId: 'ca-app-pub-7991398343029209~5476504481',          // has a ~
+      interstitialId: 'ca-app-pub-7991398343029209/6023299397'  // has a /
     }
   }
 };
