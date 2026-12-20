@@ -1,0 +1,20 @@
+{
+  "appId": "com.ikshana.gujaratishikho",
+  "appName": "Gujarati Shikho",
+  "webDir": "www",
+  "backgroundColor": "#F4F5F9",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F4F5F9",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#F4F5F9",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    }
+  }
+}

@@ -28,6 +28,9 @@ Upload everything to a GitHub repository, then import that repository in Vercel 
 ## iOS app
 The `ios-app` folder wraps this web app as a real iPhone app. See `ios-app/README-ios.md`.
 
+## Android app
+The `android-app` folder wraps this web app as a real Android app. See `android-app/README-android.md`.
+
 ## Change the lessons
 All content is in `data/gujarati.js`. Each phrase is one line. If you change a phrase's "said as" text, its audio file name changes too, so run `make_audio.py` again.
 
